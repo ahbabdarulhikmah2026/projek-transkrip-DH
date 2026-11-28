@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ms" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Projek Transkrip Darul Hikmah</title>
+<link rel="icon" type="image/png" href="logo.png" />
+<link rel="apple-touch-icon" href="logo.png" />
+<meta name="theme-color" content="#060D1F" />
+<meta name="description" content="Penjejak tugasan transkrip video Darul Hikmah." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script>
+  // Set tema sebelum render untuk elak "flash"
+  try { if (localStorage.getItem('dh_theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+        colors: {
+          cobalt: { DEFAULT: '#1D4ED8', 900: '#1E3A8A' },
+          sunset: { DEFAULT: '#F59E0B', light: '#FBBF24' },
+          night: { bg: '#060D1F', surface: '#0D1936' }
+        }
+      }
+    }
+  };
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+  .search-focus:focus-within { box-shadow: 0 0 0 2px #1D4ED8, 0 0 0 4px rgba(245,158,11,.45); }
+  .toast-enter { animation: tin .25s ease-out; }
+  @keyframes tin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .skeleton { background: linear-gradient(90deg, rgba(148,163,184,.12), rgba(148,163,184,.25), rgba(148,163,184,.12)); background-size: 200% 100%; animation: sk 1.2s infinite; }
+  @keyframes sk { to { background-position: -200% 0; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-slate-800 dark:bg-night-bg dark:text-slate-100 transition-colors">
+
+<!-- ============ HEADER ============ -->
+<header class="sticky top-0 z-30 border-b border-slate-200 dark:border-cobalt-900/30 bg-white/80 dark:bg-night-bg/80 backdrop-blur">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="h-11 w-11 shrink-0 rounded-xl bg-white p-[3px] ring-1 ring-slate-200 dark:ring-2 dark:ring-[#F59E0B]/40 shadow-md shadow-blue-900/20 dark:shadow-black/40">
+        <img src="logo.png" alt="Logo Darul Hikmah" width="40" height="40" class="h-full w-full object-contain rounded-lg" decoding="async" />
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-bold text-[15px] sm:text-base leading-tight truncate">Projek Transkrip Darul Hikmah</h1>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight" data-i18n="subtitle"></p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="modeBadge" class="hidden sm:inline-flex text-[11px] font-semibold px-2 py-1 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30" hidden>DEMO</span>
+      <button id="langBtn" class="h-9 px-3 rounded-lg border border-slate-200 dark:border-cobalt-900/50 text-xs font-bold hover:bg-slate-100 dark:hover:bg-white/5" aria-label="Tukar bahasa">EN</button>
+      <button id="themeBtn" class="h-9 w-9 grid place-items-center rounded-lg border border-slate-200 dark:border-cobalt-900/50 hover:bg-slate-100 dark:hover:bg-white/5" aria-label="Tukar tema">
+        <svg class="h-4 w-4 hidden dark:block text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Zm0-16a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1Zm0 18a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1ZM4.22 4.22a1 1 0 0 1 1.42 0l.7.7a1 1 0 0 1-1.41 1.42l-.71-.71a1 1 0 0 1 0-1.41Zm13.44 13.44a1 1 0 0 1 1.42 0l.7.7a1 1 0 0 1-1.41 1.42l-.71-.71a1 1 0 0 1 0-1.41ZM2 12a1 1 0 0 1 1-1h1a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1Zm18 0a1 1 0 0 1 1-1h1a1 1 0 1 1 0 2h-1a1 1 0 0 1-1-1ZM4.22 19.78a1 1 0 0 1 0-1.42l.7-.7a1 1 0 1 1 1.42 1.41l-.71.71a1 1 0 0 1-1.41 0ZM17.66 6.34a1 1 0 0 1 0-1.42l.7-.7a1 1 0 1 1 1.42 1.41l-.71.71a1 1 0 0 1-1.41 0Z"/></svg>
+        <svg class="h-4 w-4 dark:hidden text-cobalt" fill="currentColor" viewBox="0 0 24 24"><path d="M21.75 15.5A9.72 9.72 0 0 1 8.5 2.25a.75.75 0 0 0-1-.9A10.5 10.5 0 1 0 22.65 16.5a.75.75 0 0 0-.9-1Z"/></svg>
+      </button>
+      <button id="adminBtn" class="h-9 px-3 rounded-lg bg-[#1D4ED8] hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>
+        <span>Admin</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+
+  <!-- ============ SEARCH & FILTER ============ -->
+  <section class="rounded-2xl border border-slate-200 dark:border-cobalt-900/30 bg-white dark:bg-night-surface p-4 sm:p-5 shadow-sm">
+    <div class="flex flex-col lg:flex-row gap-3">
+      <div class="search-focus flex-1 flex items-center gap-2 h-11 px-3 rounded-xl border border-slate-200 dark:border-cobalt-900/50 bg-slate-50 dark:bg-night-bg/60 transition-shadow">
+        <svg class="h-4 w-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="m21 21-4.35-4.35M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/></svg>
+        <input id="searchInput" list="agentList" type="search" autocomplete="off" class="flex-1 min-w-0 bg-transparent outline-none text-sm placeholder:text-slate-400 [&::-webkit-search-cancel-button]:hidden" />
+        <datalist id="agentList"></datalist>
+        <span id="urlChip" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-500/10 text-red-500 border border-red-500/30" hidden>URL</span>
+        <button id="clearBtn" class="h-6 w-6 grid place-items-center rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10" aria-label="Clear" hidden>
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="statusFilter" class="flex gap-1 p-1 rounded-xl bg-slate-100 dark:bg-night-bg/60 border border-slate-200 dark:border-cobalt-900/40 overflow-x-auto"></div>
+    </div>
+    <p id="urlHint" class="mt-3 text-xs" hidden></p>
+
+    <!-- Stats -->
+    <div class="mt-4 grid grid-cols-3 gap-3">
+      <div class="rounded-xl border border-slate-200 dark:border-cobalt-900/30 p-3 sm:p-4 bg-slate-50/60 dark:bg-night-bg/40">
+        <p class="text-[11px] uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400" data-i18n="total"></p>
+        <p id="statTotal" class="mt-1 text-2xl font-extrabold text-[#1D4ED8] dark:text-blue-400">0</p>
+      </div>
+      <div class="rounded-xl border border-amber-500/30 p-3 sm:p-4 bg-amber-500/5">
+        <p class="text-[11px] uppercase tracking-wider font-semibold text-amber-600 dark:text-amber-400">Working</p>
+        <p id="statWorking" class="mt-1 text-2xl font-extrabold text-amber-500">0</p>
+      </div>
+      <div class="rounded-xl border border-emerald-500/30 p-3 sm:p-4 bg-emerald-500/5">
+        <p class="text-[11px] uppercase tracking-wider font-semibold text-emerald-600 dark:text-emerald-400">Done</p>
+        <p id="statDone" class="mt-1 text-2xl font-extrabold text-emerald-500">0</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DESKTOP TABLE ============ -->
+  <section class="hidden md:block rounded-2xl border border-slate-200 dark:border-cobalt-900/30 bg-white dark:bg-night-surface shadow-sm overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 dark:bg-night-bg/50 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <tr>
+          <th class="text-left font-semibold px-5 py-3 w-[14%]" data-i18n="colName"></th>
+          <th class="text-left font-semibold px-5 py-3" data-i18n="colRemark"></th>
+          <th class="text-left font-semibold px-5 py-3 w-[15%]">YouTube</th>
+          <th class="text-left font-semibold px-5 py-3 w-[15%]">Google Doc</th>
+          <th class="text-left font-semibold px-5 py-3 w-[26%]" data-i18n="colStatus"></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody" class="divide-y divide-slate-100 dark:divide-cobalt-900/30"></tbody>
+    </table>
+  </section>
+
+  <!-- ============ MOBILE CARDS ============ -->
+  <section id="cardList" class="md:hidden space-y-3"></section>
+
+  <div id="emptyState" class="text-center py-16 rounded-2xl border border-dashed border-slate-300 dark:border-cobalt-900/50" hidden>
+    <p class="font-semibold" data-i18n="emptyTitle"></p>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" data-i18n="emptyDesc"></p>
+  </div>
+
+  <p class="text-center text-[11px] text-slate-400 pt-4" id="syncInfo"></p>
+</main>
+
+<!-- ============ ADMIN MODAL ============ -->
+<div id="adminModal" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" hidden>
+  <div class="w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white dark:bg-night-surface border border-slate-200 dark:border-cobalt-900/40 shadow-2xl">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-cobalt-900/30">
+      <h2 class="font-bold flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-[#F59E0B]"></span><span data-i18n="adminPanel"></span></h2>
+      <button id="adminClose" class="h-8 w-8 grid place-items-center rounded-lg hover:bg-slate-100 dark:hover:bg-white/10" aria-label="Close">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18 18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Login -->
+    <form id="loginForm" class="p-5 space-y-3">
+      <label class="block text-sm font-medium" for="pwInput" data-i18n="enterPw"></label>
+      <input id="pwInput" type="password" inputmode="numeric" autocomplete="off" class="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-cobalt-900/50 bg-slate-50 dark:bg-night-bg/60 outline-none focus:ring-2 focus:ring-[#1D4ED8]" />
+      <p id="pwError" class="text-xs text-rose-500" hidden></p>
+      <button class="w-full h-11 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 text-white font-semibold text-sm" data-i18n="login"></button>
+    </form>
+
+    <!-- Panel -->
+    <div id="adminPanel" class="p-5 space-y-6" hidden>
+      <!-- Health -->
+      <div class="rounded-xl border border-slate-200 dark:border-cobalt-900/40 p-4">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold">Google Sheet Health Check</p>
+            <p id="healthText" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">—</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="healthDot" class="h-2.5 w-2.5 rounded-full bg-slate-400"></span>
+            <button id="healthBtn" class="h-9 px-3 rounded-lg border border-slate-200 dark:border-cobalt-900/50 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-white/5" data-i18n="test"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Task -->
+      <form id="addForm" class="space-y-3">
+        <p class="text-sm font-semibold" data-i18n="addTask"></p>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <input name="agent" list="agentList" required class="h-11 px-3 rounded-xl border border-slate-200 dark:border-cobalt-900/50 bg-slate-50 dark:bg-night-bg/60 outline-none focus:ring-2 focus:ring-[#1D4ED8] text-sm" data-i18n-ph="phAgent" />
+          <input name="remark" required class="h-11 px-3 rounded-xl border border-slate-200 dark:border-cobalt-900/50 bg-slate-50 dark:bg-night-bg/60 outline-none focus:ring-2 focus:ring-[#1D4ED8] text-sm" data-i18n-ph="phRemark" />
+        </div>
+        <input name="youtube" id="addYt" required class="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-cobalt-900/50 bg-slate-50 dark:bg-night-bg/60 outline-none focus:ring-2 focus:ring-[#1D4ED8] text-sm" placeholder="YouTube URL (youtube.com/watch?v=… / youtu.be/…)" />
+        <p id="dupWarn" class="text-xs font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2" hidden></p>
+        <input name="gdoc" class="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-cobalt-900/50 bg-slate-50 dark:bg-night-bg/60 outline-none focus:ring-2 focus:ring-[#1D4ED8] text-sm" placeholder="Google Doc URL (docs.google.com/document/d/…)" />
+        <button id="addSubmit" class="w-full h-11 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-blue-600 hover:to-blue-500 text-white font-semibold text-sm disabled:opacity-60" data-i18n="save"></button>
+      </form>
+
+      <!-- Cache -->
+      <div class="rounded-xl border border-rose-500/30 bg-rose-500/5 p-4 flex items-center justify-between gap-3">
+        <p class="text-xs text-slate-600 dark:text-slate-300" data-i18n="cacheDesc"></p>
+        <button id="cacheBtn" class="shrink-0 h-9 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Clear Cache &amp; Force Sync</button>
+      </div>
+
+      <button id="logoutBtn" class="w-full text-xs text-slate-500 hover:text-slate-800 dark:hover:text-white" data-i18n="logout"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TOASTS ============ -->
+<div id="toasts" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 w-[calc(100%-2rem)] sm:w-auto pointer-events-none"></div>
+
+<script>
+/* =====================================================================
+   KONFIGURASI — tampal URL Web App Apps Script anda di sini.
+   Biarkan kosong ('') untuk mod DEMO (mock data, disimpan dalam localStorage).
+   ===================================================================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzmYdW0OfQEcQsnCStR2lMPuSlq8hyOPUDZ_R34vKj3ZshOIAiwPPUu0yPg51Xb5TjG/exec';
+const ADMIN_PASSWORD = '0608';
+
+const LS = { theme: 'dh_theme', lang: 'dh_lang', search: 'dh_last_agent', cache: 'dh_cache', mock: 'dh_mock', admin: 'dh_admin' };
+const STATUSES = ['WORKING', 'DONE', 'UNSUCCESSFUL'];
+const IS_DEMO = !API_URL;
+
+/* ---------- i18n ---------- */
+const I18N = {
+  ms: {
+    subtitle: 'Penjejak Tugasan Transkrip', search: 'Cari nama agent, tajuk, atau tampal URL YouTube…',
+    total: 'Jumlah', colName: 'Nama', colRemark: 'Remark', colStatus: 'Status & Tarikh',
+    all: 'SEMUA', pending: 'PENDING', emptyTitle: 'Tiada tugasan dijumpai', emptyDesc: 'Cuba ubah carian atau penapis status.',
+    ytCopied: 'URL YouTube Disalin!', docCopied: 'URL Google Doc Disalin!', copyFail: 'Gagal menyalin',
+    saved: 'Status disimpan', saveFail: 'Gagal simpan — status dipulihkan', noLink: 'Tiada pautan',
+    urlFound: n => `✔ Video ini SUDAH dimasukkan (${n} tugasan).`, urlNotFound: '✖ Video ini BELUM dimasukkan dalam senarai.',
+    adminPanel: 'Panel Admin', enterPw: 'Masukkan kata laluan admin', login: 'Masuk', wrongPw: 'Kata laluan salah',
+    test: 'Uji', addTask: 'Tambah Tugasan Baharu', phAgent: 'Nama Agent', phRemark: 'Remark (Tajuk video)', save: 'Simpan Tugasan',
+    dup: n => `⚠ URL YouTube ini sudah wujud: "${n}"`, added: 'Tugasan ditambah', addFail: 'Gagal menambah tugasan',
+    cacheDesc: 'Padam cache tempatan dan tarik data terkini daripada Google Sheets.', synced: 'Data disegerakkan',
+    logout: 'Log keluar admin', connected: 'Connected', disconnected: 'Disconnected', demo: 'Mod DEMO — tiada API_URL',
+    lastSync: 'Kemas kini terakhir', loadFail: 'Gagal memuatkan data — memaparkan cache', openYt: 'Buka YouTube', openDoc: 'Buka Google Doc', copy: 'Salin URL'
+  },
+  en: {
+    subtitle: 'Transcript Task Tracker', search: 'Search agent name, title, or paste a YouTube URL…',
+    total: 'Total', colName: 'Name', colRemark: 'Remark', colStatus: 'Status & Date',
+    all: 'ALL', pending: 'PENDING', emptyTitle: 'No tasks found', emptyDesc: 'Try changing your search or status filter.',
+    ytCopied: 'YouTube URL Copied!', docCopied: 'Google Doc URL Copied!', copyFail: 'Copy failed',
+    saved: 'Status saved', saveFail: 'Save failed — status reverted', noLink: 'No link',
+    urlFound: n => `✔ This video is ALREADY listed (${n} task${n > 1 ? 's' : ''}).`, urlNotFound: '✖ This video is NOT in the list yet.',
+    adminPanel: 'Admin Panel', enterPw: 'Enter admin password', login: 'Log in', wrongPw: 'Wrong password',
+    test: 'Test', addTask: 'Add New Task', phAgent: 'Agent Name', phRemark: 'Remark (Video title)', save: 'Save Task',
+    dup: n => `⚠ This YouTube URL already exists: "${n}"`, added: 'Task added', addFail: 'Failed to add task',
+    cacheDesc: 'Wipe local cache and pull the latest data from Google Sheets.', synced: 'Data synced',
+    logout: 'Log out admin', connected: 'Connected', disconnected: 'Disconnected', demo: 'DEMO mode — no API_URL',
+    lastSync: 'Last synced', loadFail: 'Failed to load data — showing cache', openYt: 'Open YouTube', openDoc: 'Open Google Doc', copy: 'Copy URL'
+  }
+};
+
+/* ---------- Safe storage ---------- */
+const store = {
+  get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} }
+};
+
+/* ---------- State ---------- */
+const state = {
+  tasks: [],
+  lang: store.get(LS.lang, 'ms') === 'en' ? 'en' : 'ms',
+  query: '',
+  filter: 'ALL',
+  pending: new Set(),   // ID yang sedang disimpan (elak sync senyap menimpa optimistic UI)
+  isAdmin: sessionStorage.getItem(LS.admin) === '1',
+  lastSync: null
+};
+const t = (k, ...a) => { const v = I18N[state.lang][k]; return typeof v === 'function' ? v(...a) : (v ?? k); };
+
+/* ---------- Utils ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function sanitizeUrl(url) {
+  url = String(url || '').trim();
+  if (!url) return '';
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url.replace(/^\/+/, '');
+  url = url.replace(/^http:\/\//i, 'https://');
+  try { const u = new URL(url); return /^https:$/.test(u.protocol) ? u.href : ''; } catch { return ''; }
+}
+
+/** Ekstrak Video ID YouTube daripada pelbagai format pautan. */
+function ytId(input) {
+  const s = String(input || '').trim();
+  if (!s) return null;
+  if (/^[\w-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([\w-]{11})/i);
+  return m ? m[1] : null;
+}
+const looksLikeUrl = s => /(youtube\.com|youtu\.be)/i.test(s);
+
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+function normalize(r) {
+  return {
+    id: String(r.id), agent: String(r.agent || '').trim(), remark: String(r.remark || '').trim(),
+    youtube: sanitizeUrl(r.youtube), gdoc: sanitizeUrl(r.gdoc),
+    status: STATUSES.includes(String(r.status).toUpperCase()) ? String(r.status).toUpperCase() : '',
+    updatedAt: r.updatedAt || '', createdAt: r.createdAt || ''
+  };
+}
+
+/* ---------- Toast ---------- */
+function toast(msg, type = 'ok') {
+  const colors = { ok: 'bg-emerald-600', err: 'bg-rose-600', info: 'bg-[#1D4ED8]' };
+  const icon = type === 'err'
+    ? '<path stroke-linecap="round" d="M12 8v5m0 3h.01"/>'
+    : '<path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/>';
+  const el = document.createElement('div');
+  el.className = `toast-enter pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-medium shadow-lg ${colors[type]}`;
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">${icon}</svg><span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2200);
+}
+
+/* =====================================================================
+   API LAYER (Apps Script / Mock)
+   ===================================================================== */
+const MOCK_SEED = [
+  { id: 'T-demo-001', agent: 'Ahmad', remark: 'Kuliah Maghrib: Adab Penuntut Ilmu', youtube: 'youtube.com/watch?v=dQw4w9WgXcQ', gdoc: 'docs.google.com/document/d/1AbCdEfGh', status: 'WORKING', updatedAt: '2026-11-27T13:05:00Z', createdAt: '2026-11-20T02:00:00Z' },
+  { id: 'T-demo-002', agent: 'Ahmad Fauzi', remark: 'Tafsir Surah Al-Kahfi (Siri 3)', youtube: 'https://youtu.be/3JZ_D3ELwOQ', gdoc: 'https://docs.google.com/document/d/2XyZ', status: 'DONE', updatedAt: '2026-11-26T06:30:00Z', createdAt: '2026-11-19T02:00:00Z' },
+  { id: 'T-demo-003', agent: 'Siti Aishah', remark: 'Syarah Hadis 40 Imam Nawawi — Hadis 1', youtube: 'www.youtube.com/watch?v=kJQP7kiw5Fk', gdoc: 'docs.google.com/document/d/3Qwe', status: '', updatedAt: '', createdAt: '2026-11-25T02:00:00Z' },
+  { id: 'T-demo-004', agent: 'Muhammad Hafiz', remark: 'Forum Perdana: Ilmu & Akhlak', youtube: 'https://www.youtube.com/shorts/9bZkp7q19f0', gdoc: '', status: 'UNSUCCESSFUL', updatedAt: '2026-11-24T22:10:00Z', createdAt: '2026-11-18T02:00:00Z' },
+  { id: 'T-demo-005', agent: 'Siti Aishah', remark: 'Kuliah Subuh: Sirah Nabawiyah Bahagian 2', youtube: 'https://m.youtube.com/watch?v=OPf0YbXqDm0&t=30s', gdoc: 'https://docs.google.com/document/d/5Rty', status: 'DONE', updatedAt: '2026-11-23T01:45:00Z', createdAt: '2026-11-17T02:00:00Z' },
+  { id: 'T-demo-006', agent: 'Nurul Huda', remark: 'Tazkirah Jumaat: Keutamaan Menuntut Ilmu', youtube: 'youtu.be/fJ9rUzIMcZQ', gdoc: 'docs.google.com/document/d/6Uio', status: 'WORKING', updatedAt: '2026-11-28T08:20:00Z', createdAt: '2026-11-16T02:00:00Z' }
+];
+const mockDb = {
+  load() { try { return JSON.parse(store.get(LS.mock)) || MOCK_SEED; } catch { return MOCK_SEED; } },
+  save(d) { store.set(LS.mock, JSON.stringify(d)); },
+  delay: (ms = 350) => new Promise(r => setTimeout(r, ms))
+};
+
+const api = {
+  async list() {
+    if (IS_DEMO) { await mockDb.delay(250); return mockDb.load(); }
+    const res = await fetch(`${API_URL}?action=list&t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || 'API error');
+    return j.data;
+  },
+  async post(payload) {
+    if (IS_DEMO) {
+      await mockDb.delay();
+      const db = mockDb.load();
+      if (payload.action === 'updateStatus') {
+        const row = db.find(r => r.id === payload.id);
+        if (!row) return { ok: false, error: 'ID not found' };
+        row.status = payload.status; row.updatedAt = new Date().toISOString();
+        mockDb.save(db); return { ok: true, ...row };
+      }
+      if (payload.action === 'addTask') {
+        const task = { id: 'T-' + Date.now().toString(36), agent: payload.agent, remark: payload.remark, youtube: sanitizeUrl(payload.youtube), gdoc: sanitizeUrl(payload.gdoc), status: '', updatedAt: '', createdAt: new Date().toISOString() };
+        db.unshift(task); mockDb.save(db); return { ok: true, task };
+      }
+      return { ok: false, error: 'Unknown action' };
+    }
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // elak CORS preflight
+      body: JSON.stringify(payload),
+      redirect: 'follow'
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  },
+  async health() {
+    const t0 = performance.now();
+    if (IS_DEMO) { await mockDb.delay(120); return { ok: true, ms: Math.round(performance.now() - t0), demo: true }; }
+    try {
+      const res = await fetch(`${API_URL}?action=health&t=${Date.now()}`, { cache: 'no-store' });
+      const j = await res.json();
+      return { ok: !!j.ok, ms: Math.round(performance.now() - t0), rows: j.rows };
+    } catch { return { ok: false, ms: Math.round(performance.now() - t0) }; }
+  }
+};
+
+/* =====================================================================
+   DATA SYNC
+   ===================================================================== */
+let syncing = false;
+async function loadData({ silent = false, force = false } = {}) {
+  if (syncing) return;
+  syncing = true;
+  try {
+    const raw = await api.list();
+    const fresh = raw.map(normalize);
+    // Kekalkan nilai optimistic untuk baris yang masih menunggu respons
+    const local = new Map(state.tasks.map(x => [x.id, x]));
+    state.tasks = fresh.map(x => state.pending.has(x.id) && local.has(x.id) ? local.get(x.id) : x);
+    state.lastSync = new Date();
+    store.set(LS.cache, JSON.stringify(state.tasks));
+    render();
+    if (force) toast(t('synced'), 'info');
+  } catch (e) {
+    console.error(e);
+    if (!silent) toast(t('loadFail'), 'err');
+    if (!state.tasks.length) render();
+  } finally { syncing = false; }
+}
+
+/* =====================================================================
+   FILTER & RENDER
+   ===================================================================== */
+function getFiltered() {
+  const q = state.query.trim();
+  const vid = ytId(q);
+  const ql = q.toLowerCase();
+  return state.tasks.filter(x => {
+    const st = x.status || 'PENDING';
+    if (state.filter !== 'ALL' && st !== state.filter) return false;
+    if (!q) return true;
+    if (vid && (looksLikeUrl(q) || /^[\w-]{11}$/.test(q))) {
+      if (ytId(x.youtube) === vid) return true;
+      if (looksLikeUrl(q)) return false; // carian URL: padanan Video ID sahaja
+    }
+    return x.agent.toLowerCase().includes(ql) || x.remark.toLowerCase().includes(ql) || x.youtube.toLowerCase().includes(ql);
+  }).sort((a, b) => (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || ''));
+}
+
+const STATUS_STYLE = {
+  WORKING: { on: 'bg-amber-500 text-white border-amber-500 shadow-sm shadow-amber-500/30', off: 'text-amber-600 dark:text-amber-400 border-amber-500/40 hover:bg-amber-500/10' },
+  DONE: { on: 'bg-emerald-500 text-white border-emerald-500 shadow-sm shadow-emerald-500/30', off: 'text-emerald-600 dark:text-emerald-400 border-emerald-500/40 hover:bg-emerald-500/10' },
+  UNSUCCESSFUL: { on: 'bg-rose-500 text-white border-rose-500 shadow-sm shadow-rose-500/30', off: 'text-rose-600 dark:text-rose-400 border-rose-500/40 hover:bg-rose-500/10' }
+};
+const ICON = {
+  play: '<svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z"/></svg>',
+  doc: '<svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.63a3.38 3.38 0 0 0-3.38-3.37h-1.5A1.13 1.13 0 0 1 13.5 7.13v-1.5a3.38 3.38 0 0 0-3.38-3.38H8.25M9 15h6m-6 3h3.75M10.5 2.25H5.63c-.62 0-1.13.5-1.13 1.13v17.25c0 .62.5 1.12 1.13 1.12h12.75c.62 0 1.12-.5 1.12-1.12V11.25a9 9 0 0 0-9-9Z"/></svg>',
+  copy: '<svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  check: '<svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"/></svg>',
+  clock: '<svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>'
+};
+
+function pill(kind, url) {
+  const yt = kind === 'yt';
+  if (!url) return `<span class="inline-flex items-center h-8 px-3 rounded-full text-xs text-slate-400 border border-dashed border-slate-300 dark:border-slate-600">${t('noLink')}</span>`;
+  const main = yt
+    ? 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30 hover:bg-red-500/20'
+    : 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border-indigo-500/30 hover:bg-indigo-500/20';
+  return `<div class="inline-flex items-stretch h-8 rounded-full border overflow-hidden ${main}">
+      <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${t(yt ? 'openYt' : 'openDoc')}" class="flex items-center gap-1.5 pl-3 pr-2.5 text-xs font-semibold">${yt ? ICON.play : ICON.doc}${yt ? 'YouTube' : 'Google Doc'}</a>
+      <button type="button" data-copy="${kind}" data-url="${esc(url)}" title="${t('copy')}" aria-label="${t('copy')}" class="grid place-items-center w-8 border-l border-current/20 border-inherit hover:bg-black/5 dark:hover:bg-white/10">${ICON.copy}</button>
+    </div>`;
+}
+
+function statusGroup(x) {
+  const btns = STATUSES.map(s => {
+    const on = x.status === s;
+    return `<button type="button" data-status="${s}" data-id="${esc(x.id)}" aria-pressed="${on}"
+      class="flex items-center gap-1 h-7 px-2.5 rounded-lg border text-[11px] font-bold tracking-wide transition ${on ? STATUS_STYLE[s].on : STATUS_STYLE[s].off}">
+      ${on ? ICON.check : ''}${s}</button>`;
+  }).join('');
+  const saving = state.pending.has(x.id);
+  const date = x.updatedAt && x.status ? `<p class="mt-1.5 flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">${ICON.clock}${esc(fmtDate(x.updatedAt))}${saving ? ' <span class="text-amber-500">· …</span>' : ''}</p>`
+    : `<p class="mt-1.5 text-[11px] text-slate-400">PENDING</p>`;
+  return `<div class="flex flex-wrap gap-1.5">${btns}</div>${date}`;
+}
+
+const agentBadge = a => `<span class="inline-flex items-center gap-1.5 max-w-full px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-600/10 text-[#1D4ED8] dark:text-blue-300 border border-blue-600/25"><span class="h-1.5 w-1.5 rounded-full bg-[#F59E0B] shrink-0"></span><span class="truncate">${esc(a)}</span></span>`;
+const remarkBlock = x => `<p class="font-semibold leading-snug">${esc(x.remark)}</p><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${esc(fmtDate(x.createdAt || x.updatedAt).split(',')[0] || '—')}</p>`;
+
+function render() {
+  const list = getFiltered();
+
+  // Stats
+  $('#statTotal').textContent = list.length;
+  $('#statWorking').textContent = list.filter(x => x.status === 'WORKING').length;
+  $('#statDone').textContent = list.filter(x => x.status === 'DONE').length;
+
+  // Table
+  $('#tableBody').innerHTML = list.map(x => `
+    <tr class="hover:bg-slate-50/70 dark:hover:bg-white/[.02] align-top">
+      <td class="px-5 py-4">${agentBadge(x.agent)}</td>
+      <td class="px-5 py-4">${remarkBlock(x)}</td>
+      <td class="px-5 py-4">${pill('yt', x.youtube)}</td>
+      <td class="px-5 py-4">${pill('doc', x.gdoc)}</td>
+      <td class="px-5 py-4">${statusGroup(x)}</td>
+    </tr>`).join('');
+
+  // Cards
+  $('#cardList').innerHTML = list.map(x => `
+    <article class="rounded-2xl border border-slate-200 dark:border-cobalt-900/30 bg-white dark:bg-night-surface p-4 shadow-sm space-y-3">
+      <div class="flex items-start justify-between gap-2">${agentBadge(x.agent)}</div>
+      <div>${remarkBlock(x)}</div>
+      <div class="flex flex-wrap gap-2">${pill('yt', x.youtube)}${pill('doc', x.gdoc)}</div>
+      <div class="pt-3 border-t border-slate-100 dark:border-cobalt-900/30">${statusGroup(x)}</div>
+    </article>`).join('');
+
+  $('#emptyState').hidden = list.length > 0;
+
+  // URL check hint
+  const q = state.query.trim();
+  const hint = $('#urlHint');
+  if (looksLikeUrl(q) && ytId(q)) {
+    const n = state.tasks.filter(x => ytId(x.youtube) === ytId(q)).length;
+    hint.hidden = false;
+    hint.className = `mt-3 text-xs font-semibold px-3 py-2 rounded-lg border ${n ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/30' : 'text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/30'}`;
+    hint.textContent = n ? t('urlFound', n) : t('urlNotFound');
+  } else hint.hidden = true;
+  $('#urlChip').hidden = !looksLikeUrl(q);
+  $('#clearBtn').hidden = !q;
+
+  // Datalist nama agent unik
+  const names = [...new Set(state.tasks.map(x => x.agent).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  $('#agentList').innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
+
+  $('#syncInfo').textContent = state.lastSync ? `${t('lastSync')}: ${fmtDate(state.lastSync)}${IS_DEMO ? ' · DEMO' : ''}` : '';
+}
+
+function renderFilter() {
+  const opts = ['ALL', 'PENDING', ...STATUSES];
+  const dot = { ALL: 'bg-[#1D4ED8]', PENDING: 'bg-slate-400', WORKING: 'bg-amber-500', DONE: 'bg-emerald-500', UNSUCCESSFUL: 'bg-rose-500' };
+  $('#statusFilter').innerHTML = opts.map(o => {
+    const on = state.filter === o;
+    const label = o === 'ALL' ? t('all') : o === 'PENDING' ? t('pending') : o;
+    return `<button type="button" data-filter="${o}" class="shrink-0 flex items-center gap-1.5 h-9 px-3 rounded-lg text-[11px] font-bold tracking-wide transition ${on ? 'bg-white dark:bg-night-surface text-slate-900 dark:text-white shadow-sm ring-1 ring-[#F59E0B]/60' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'}"><span class="h-1.5 w-1.5 rounded-full ${dot[o]}"></span>${label}</button>`;
+  }).join('');
+}
+
+function applyI18n() {
+  document.documentElement.lang = state.lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
+  $('#searchInput').placeholder = t('search');
+  $('#langBtn').textContent = state.lang === 'ms' ? 'EN' : 'BM';
+  renderFilter(); render();
+}
+
+/* =====================================================================
+   ACTIONS
+   ===================================================================== */
+async function setStatus(id, status) {
+  const x = state.tasks.find(r => r.id === id);
+  if (!x || state.pending.has(id)) return;
+  const prev = { status: x.status, updatedAt: x.updatedAt };
+  // Optimistic UI
+  x.status = status; x.updatedAt = new Date().toISOString();
+  state.pending.add(id); render();
+  try {
+    const r = await api.post({ action: 'updateStatus', id, status });
+    if (!r || !r.ok) throw new Error(r && r.error);
+    if (r.updatedAt) x.updatedAt = r.updatedAt;
+    store.set(LS.cache, JSON.stringify(state.tasks));
+    toast(`${t('saved')}: ${status}`);
+  } catch (e) {
+    console.error(e);
+    Object.assign(x, prev);
+    toast(t('saveFail'), 'err');
+  } finally { state.pending.delete(id); render(); }
+}
+
+async function copyUrl(btn) {
+  const url = btn.dataset.url;
+  try {
+    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(url);
+    else { const ta = Object.assign(document.createElement('textarea'), { value: url }); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    btn.innerHTML = ICON.check;
+    setTimeout(() => { btn.innerHTML = ICON.copy; }, 1500);
+    toast(t(btn.dataset.copy === 'yt' ? 'ytCopied' : 'docCopied'), 'info');
+  } catch { toast(t('copyFail'), 'err'); }
+}
+
+/* ---------- Events: delegation ---------- */
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-status]');
+  if (s) return setStatus(s.dataset.id, s.dataset.status);
+  const c = e.target.closest('[data-copy]');
+  if (c) return copyUrl(c);
+  const f = e.target.closest('[data-filter]');
+  if (f) { state.filter = f.dataset.filter; renderFilter(); render(); }
+});
+
+/* ---------- Search ---------- */
+let searchTimer;
+$('#searchInput').addEventListener('input', e => {
+  state.query = e.target.value;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    // Simpan carian nama sahaja (bukan URL)
+    if (!looksLikeUrl(state.query)) store.set(LS.search, state.query.trim()); else store.del(LS.search);
+    render();
+  }, 120);
+});
+$('#clearBtn').addEventListener('click', () => {
+  state.query = ''; $('#searchInput').value = ''; store.del(LS.search); render(); $('#searchInput').focus();
+});
+
+/* ---------- Theme & Lang ---------- */
+$('#themeBtn').addEventListener('click', () => {
+  const dark = document.documentElement.classList.toggle('dark');
+  store.set(LS.theme, dark ? 'dark' : 'light');
+});
+$('#langBtn').addEventListener('click', () => {
+  state.lang = state.lang === 'ms' ? 'en' : 'ms';
+  store.set(LS.lang, state.lang); applyI18n();
+});
+
+/* ---------- Admin ---------- */
+const modal = $('#adminModal');
+function openAdmin() {
+  modal.hidden = false;
+  $('#loginForm').hidden = state.isAdmin;
+  $('#adminPanel').hidden = !state.isAdmin;
+  if (state.isAdmin) runHealth(); else setTimeout(() => $('#pwInput').focus(), 50);
+}
+function closeAdmin() { modal.hidden = true; $('#pwInput').value = ''; $('#pwError').hidden = true; }
+$('#adminBtn').addEventListener('click', openAdmin);
+$('#adminClose').addEventListener('click', closeAdmin);
+modal.addEventListener('click', e => { if (e.target === modal) closeAdmin(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeAdmin(); });
+
+$('#loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if ($('#pwInput').value === ADMIN_PASSWORD) {
+    state.isAdmin = true; sessionStorage.setItem(LS.admin, '1'); openAdmin();
+  } else {
+    $('#pwError').textContent = t('wrongPw'); $('#pwError').hidden = false; $('#pwInput').select();
+  }
+});
+$('#logoutBtn').addEventListener('click', () => { state.isAdmin = false; sessionStorage.removeItem(LS.admin); closeAdmin(); });
+
+async function runHealth() {
+  const dot = $('#healthDot'), txt = $('#healthText');
+  dot.className = 'h-2.5 w-2.5 rounded-full bg-slate-400 animate-pulse'; txt.textContent = '…';
+  const r = await api.health();
+  dot.className = `h-2.5 w-2.5 rounded-full ${r.ok ? 'bg-emerald-500' : 'bg-rose-500'}`;
+  txt.innerHTML = `<b class="${r.ok ? 'text-emerald-500' : 'text-rose-500'}">${r.ok ? t('connected') : t('disconnected')}</b> · ${r.ms} ms${r.rows != null ? ` · ${r.rows} rows` : ''}${r.demo ? ` · ${t('demo')}` : ''}`;
+}
+$('#healthBtn').addEventListener('click', runHealth);
+
+$('#addYt').addEventListener('input', e => {
+  const id = ytId(e.target.value);
+  const dup = id && state.tasks.find(x => ytId(x.youtube) === id);
+  $('#dupWarn').hidden = !dup;
+  if (dup) $('#dupWarn').textContent = `${t('dup', dup.remark)} — ${dup.agent}`;
+});
+
+$('#addForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const fd = Object.fromEntries(new FormData(e.target));
+  const btn = $('#addSubmit'); btn.disabled = true;
+  try {
+    const r = await api.post({ action: 'addTask', key: ADMIN_PASSWORD, agent: fd.agent.trim(), remark: fd.remark.trim(), youtube: sanitizeUrl(fd.youtube), gdoc: sanitizeUrl(fd.gdoc) });
+    if (!r || !r.ok) throw new Error(r && r.error);
+    state.tasks.unshift(normalize({ ...r.task, createdAt: r.task.createdAt || new Date().toISOString() }));
+    store.set(LS.cache, JSON.stringify(state.tasks));
+    e.target.reset(); $('#dupWarn').hidden = true; render();
+    toast(t('added'));
+  } catch (err) { console.error(err); toast(t('addFail'), 'err'); }
+  finally { btn.disabled = false; }
+});
+
+$('#cacheBtn').addEventListener('click', async () => {
+  const keepTheme = store.get(LS.theme), keepLang = store.get(LS.lang);
+  try { localStorage.clear(); } catch {}
+  if (keepTheme) store.set(LS.theme, keepTheme);
+  if (keepLang) store.set(LS.lang, keepLang);
+  state.tasks = []; render();
+  await loadData({ force: true });
+  runHealth();
+});
+
+/* ---------- Silent refresh bila tab difokus semula ---------- */
+let lastFocusSync = 0;
+function silentSync() {
+  if (document.visibilityState !== 'visible') return;
+  if (Date.now() - lastFocusSync < 5000) return; // throttle
+  lastFocusSync = Date.now();
+  loadData({ silent: true });
+}
+document.addEventListener('visibilitychange', silentSync);
+window.addEventListener('focus', silentSync);
+
+/* ---------- Init ---------- */
+(function init() {
+  if (IS_DEMO) { $('#modeBadge').hidden = false; }
+  // Pulihkan carian nama agent terakhir
+  const last = store.get(LS.search, '');
+  if (last && !looksLikeUrl(last)) { state.query = last; $('#searchInput').value = last; }
+  // Papar cache dahulu (pantas), kemudian sync
+  try { const c = JSON.parse(store.get(LS.cache)); if (Array.isArray(c)) state.tasks = c.map(normalize); } catch {}
+  applyI18n();
+  if (!state.tasks.length) {
+    $('#emptyState').hidden = true;
+    $('#tableBody').innerHTML = Array.from({ length: 4 }, () => `<tr>${'<td class="px-5 py-4"><div class="skeleton h-5 rounded-md"></div></td>'.repeat(5)}</tr>`).join('');
+    $('#cardList').innerHTML = Array.from({ length: 3 }, () => '<div class="skeleton h-40 rounded-2xl"></div>').join('');
+  }
+  lastFocusSync = Date.now();
+  loadData();
+})();
+</script>
+</body>
+</html>
