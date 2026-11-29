@@ -75,7 +75,7 @@ function backfillIds_(sh) {
   const rng = sh.getRange(2, 1, last - 1, 2);
   const vals = rng.getValues();
   let changed = false;
-  vals.forEach(r => { if (!String(r[0]).trim() && String(r[1]).trim()) { r[0] = newId_(); changed = true; } });
+  vals.forEach(r => { if (!String(r[0]).trim() && (String(r[1]).trim() || String(r[2]).trim())) { r[0] = newId_(); changed = true; } });
   if (changed) sh.getRange(2, 1, last - 1, 1).setValues(vals.map(r => [r[0]]));
 }
 
@@ -116,11 +116,21 @@ function doPost(e) {
       return json_({ ok: true, id: body.id, status: status, updatedAt: ts });
     }
 
+    if (body.action === 'updateAgent') {
+      if (String(body.key) !== ADMIN_KEY) return json_({ ok: false, error: 'Unauthorized' });
+      const row = findRowById_(sh, body.id);
+      if (row === -1) return json_({ ok: false, error: 'ID tidak dijumpai: ' + body.id });
+      const agent = String(body.agent || '').trim();
+      sh.getRange(row, 2).setValue(agent);
+      SpreadsheetApp.flush();
+      return json_({ ok: true, id: body.id, agent: agent });
+    }
+
     if (body.action === 'addTask') {
       if (String(body.key) !== ADMIN_KEY) return json_({ ok: false, error: 'Unauthorized' });
       const agent = String(body.agent || '').trim();
       const remark = String(body.remark || '').trim();
-      if (!agent || !remark) return json_({ ok: false, error: 'Agent & Remark wajib diisi' });
+      if (!remark) return json_({ ok: false, error: 'Remark wajib diisi' }); // Agent pilihan (Unassigned)
       const task = {
         id: newId_(), agent: agent, remark: remark,
         youtube: sanitizeUrl_(body.youtube), gdoc: sanitizeUrl_(body.gdoc),
