@@ -126,6 +126,34 @@ function doPost(e) {
       return json_({ ok: true, id: body.id, agent: agent });
     }
 
+    if (body.action === 'editTask') {
+      if (String(body.key) !== ADMIN_KEY) return json_({ ok: false, error: 'Unauthorized' });
+      const row = findRowById_(sh, body.id);
+      if (row === -1) return json_({ ok: false, error: 'ID tidak dijumpai: ' + body.id });
+      const remark = String(body.remark || '').trim();
+      if (!remark) return json_({ ok: false, error: 'Remark wajib diisi' });
+      const task = {
+        id: String(body.id),
+        agent: String(body.agent || '').trim(),          // kosong = Unassigned
+        remark: remark,
+        youtube: sanitizeUrl_(body.youtube),
+        gdoc: sanitizeUrl_(body.gdoc)
+      };
+      // Kolum B–E: Agent, Remark, YouTube_URL, GDoc_URL (Status & Updated_At tidak disentuh)
+      sh.getRange(row, 2, 1, 4).setValues([[task.agent, task.remark, task.youtube, task.gdoc]]);
+      SpreadsheetApp.flush();
+      return json_({ ok: true, task: task });
+    }
+
+    if (body.action === 'deleteTask') {
+      if (String(body.key) !== ADMIN_KEY) return json_({ ok: false, error: 'Unauthorized' });
+      const row = findRowById_(sh, body.id);
+      if (row === -1) return json_({ ok: false, error: 'ID tidak dijumpai: ' + body.id });
+      sh.deleteRow(row);
+      SpreadsheetApp.flush();
+      return json_({ ok: true, id: body.id });
+    }
+
     if (body.action === 'addTask') {
       if (String(body.key) !== ADMIN_KEY) return json_({ ok: false, error: 'Unauthorized' });
       const agent = String(body.agent || '').trim();

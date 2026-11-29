@@ -170,7 +170,7 @@
       <form id="addForm" class="space-y-3">
         <p class="text-sm font-semibold" data-i18n="addTask"></p>
         <div class="grid sm:grid-cols-2 gap-3">
-          <input name="agent" list="agentList" class="h-11 px-3 rounded-xl border border-slate-200 dark:border-cobalt-900/50 bg-slate-50 dark:bg-night-bg/60 outline-none focus:ring-2 focus:ring-[#1D4ED8] text-sm" data-i18n-ph="phAgent" />
+          <input name="agent" type="text" autocomplete="off" class="h-11 px-3 rounded-xl border border-slate-200 dark:border-cobalt-900/50 bg-slate-50 dark:bg-night-bg/60 outline-none focus:ring-2 focus:ring-[#1D4ED8] text-sm" data-i18n-ph="phAgent" />
           <input name="remark" required class="h-11 px-3 rounded-xl border border-slate-200 dark:border-cobalt-900/50 bg-slate-50 dark:bg-night-bg/60 outline-none focus:ring-2 focus:ring-[#1D4ED8] text-sm" data-i18n-ph="phRemark" />
         </div>
         <input name="youtube" id="addYt" required class="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-cobalt-900/50 bg-slate-50 dark:bg-night-bg/60 outline-none focus:ring-2 focus:ring-[#1D4ED8] text-sm" placeholder="YouTube URL (youtube.com/watch?v=… / youtu.be/…)" />
@@ -188,6 +188,37 @@
       <button id="logoutBtn" class="w-full text-xs text-slate-500 hover:text-slate-800 dark:hover:text-white" data-i18n="logout"></button>
     </div>
   </div>
+</div>
+
+<!-- ============ EDIT TASK MODAL (Admin) ============ -->
+<div id="editModal" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" hidden>
+  <form id="editForm" class="w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white dark:bg-night-surface border border-slate-200 dark:border-cobalt-900/40 shadow-2xl">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-cobalt-900/30">
+      <h2 class="font-bold flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-[#F59E0B]"></span><span data-i18n="editTitle"></span></h2>
+      <button type="button" data-edit-close class="h-8 w-8 grid place-items-center rounded-lg hover:bg-slate-100 dark:hover:bg-white/10" aria-label="Close">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18 18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="p-5 space-y-4">
+      <input type="hidden" name="id" />
+      <label class="block"><span class="text-xs font-semibold text-slate-600 dark:text-slate-300" data-i18n="lblAgent"></span>
+        <input name="agent" type="text" autocomplete="off" placeholder="Unassigned" class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-cobalt-900/50 bg-slate-50 dark:bg-night-bg/60 outline-none focus:ring-2 focus:ring-[#1D4ED8] text-sm" /></label>
+      <label class="block"><span class="text-xs font-semibold text-slate-600 dark:text-slate-300" data-i18n="lblRemark"></span>
+        <input name="remark" type="text" required class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-cobalt-900/50 bg-slate-50 dark:bg-night-bg/60 outline-none focus:ring-2 focus:ring-[#1D4ED8] text-sm" /></label>
+      <label class="block"><span class="text-xs font-semibold text-slate-600 dark:text-slate-300">YouTube URL</span>
+        <input name="youtube" id="editYt" type="text" placeholder="youtube.com/watch?v=… / youtu.be/…" class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-cobalt-900/50 bg-slate-50 dark:bg-night-bg/60 outline-none focus:ring-2 focus:ring-[#1D4ED8] text-sm" /></label>
+      <p id="editDupWarn" class="text-xs font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2" hidden></p>
+      <label class="block"><span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Google Doc URL</span>
+        <input name="gdoc" type="text" placeholder="docs.google.com/document/d/…" class="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-cobalt-900/50 bg-slate-50 dark:bg-night-bg/60 outline-none focus:ring-2 focus:ring-[#1D4ED8] text-sm" /></label>
+    </div>
+    <div class="flex items-center justify-between gap-2 px-5 py-4 border-t border-slate-200 dark:border-cobalt-900/30">
+      <button type="button" id="editDelete" class="h-10 px-3 rounded-xl text-sm font-semibold text-rose-600 dark:text-rose-400 border border-rose-500/40 hover:bg-rose-500/10" data-i18n="delete"></button>
+      <div class="flex gap-2">
+        <button type="button" data-edit-close class="h-10 px-4 rounded-xl text-sm font-semibold border border-slate-200 dark:border-cobalt-900/50 hover:bg-slate-100 dark:hover:bg-white/5" data-i18n="cancel"></button>
+        <button type="submit" class="h-10 px-4 rounded-xl text-sm font-semibold text-white bg-[#1D4ED8] hover:bg-blue-700" data-i18n="saveChanges"></button>
+      </div>
+    </div>
+  </form>
 </div>
 
 <!-- ============ TOASTS ============ -->
@@ -215,7 +246,7 @@ const I18N = {
     saved: 'Status disimpan', saveFail: 'Gagal simpan — status dipulihkan', noLink: 'Tiada pautan',
     urlFound: n => `✔ Video ini SUDAH dimasukkan (${n} tugasan).`, urlNotFound: '✖ Video ini BELUM dimasukkan dalam senarai.',
     adminPanel: 'Panel Admin', enterPw: 'Masukkan kata laluan admin', login: 'Masuk', wrongPw: 'Kata laluan salah',
-    test: 'Uji', addTask: 'Tambah Tugasan Baharu', phAgent: 'Nama Agent (pilihan)', unassigned: 'Unassigned', agentSaved: 'Nama agent dikemas kini', agentFail: 'Gagal kemas kini agent — dipulihkan', editAgent: 'Edit nama agent', cancel: 'Batal', phRemark: 'Remark (Tajuk video)', save: 'Simpan Tugasan',
+    test: 'Uji', addTask: 'Tambah Tugasan Baharu', phAgent: 'Nama Agent (pilihan)', unassigned: 'Unassigned', editTask: 'Edit Entri', editTitle: 'Edit Tugasan', lblAgent: 'Nama Agent (pilihan — kosong = Unassigned)', lblRemark: 'Remark / Tajuk (wajib)', saveChanges: 'Simpan Perubahan', delete: 'Padam', cancel: 'Batal', editSaved: 'Tugasan dikemas kini', editFail: 'Gagal simpan — perubahan dipulihkan', confirmDel: r => `Padam tugasan "${r}"? Tindakan ini tidak boleh dibatalkan.`, deleted: 'Tugasan dipadam', delFail: 'Gagal padam — tugasan dipulihkan', remarkReq: 'Remark wajib diisi', phRemark: 'Remark (Tajuk video)', save: 'Simpan Tugasan',
     dup: n => `⚠ URL YouTube ini sudah wujud: "${n}"`, added: 'Tugasan ditambah', addFail: 'Gagal menambah tugasan',
     cacheDesc: 'Padam cache tempatan dan tarik data terkini daripada Google Sheets.', synced: 'Data disegerakkan',
     logout: 'Log keluar admin', connected: 'Connected', disconnected: 'Disconnected', demo: 'Mod DEMO — tiada API_URL',
@@ -229,7 +260,7 @@ const I18N = {
     saved: 'Status saved', saveFail: 'Save failed — status reverted', noLink: 'No link',
     urlFound: n => `✔ This video is ALREADY listed (${n} task${n > 1 ? 's' : ''}).`, urlNotFound: '✖ This video is NOT in the list yet.',
     adminPanel: 'Admin Panel', enterPw: 'Enter admin password', login: 'Log in', wrongPw: 'Wrong password',
-    test: 'Test', addTask: 'Add New Task', phAgent: 'Agent Name (optional)', unassigned: 'Unassigned', agentSaved: 'Agent name updated', agentFail: 'Agent update failed — reverted', editAgent: 'Edit agent name', cancel: 'Cancel', phRemark: 'Remark (Video title)', save: 'Save Task',
+    test: 'Test', addTask: 'Add New Task', phAgent: 'Agent Name (optional)', unassigned: 'Unassigned', editTask: 'Edit Entry', editTitle: 'Edit Task', lblAgent: 'Agent Name (optional — empty = Unassigned)', lblRemark: 'Remark / Title (required)', saveChanges: 'Save Changes', delete: 'Delete', cancel: 'Cancel', editSaved: 'Task updated', editFail: 'Save failed — changes reverted', confirmDel: r => `Delete task "${r}"? This cannot be undone.`, deleted: 'Task deleted', delFail: 'Delete failed — task restored', remarkReq: 'Remark is required', phRemark: 'Remark (Video title)', save: 'Save Task',
     dup: n => `⚠ This YouTube URL already exists: "${n}"`, added: 'Task added', addFail: 'Failed to add task',
     cacheDesc: 'Wipe local cache and pull the latest data from Google Sheets.', synced: 'Data synced',
     logout: 'Log out admin', connected: 'Connected', disconnected: 'Disconnected', demo: 'DEMO mode — no API_URL',
@@ -251,7 +282,7 @@ const state = {
   query: '',
   filter: 'ALL',
   pending: new Set(),
-  editing: null,        // ID tugasan yang nama agentnya sedang diedit   // ID yang sedang disimpan (elak sync senyap menimpa optimistic UI)
+  // (pending: ID yang sedang disimpan — elak sync senyap menimpa optimistic UI)
   isAdmin: sessionStorage.getItem(LS.admin) === '1',
   lastSync: null
 };
@@ -350,6 +381,17 @@ const api = {
         if (!row) return { ok: false, error: 'ID not found' };
         row.agent = String(payload.agent || '').trim(); mockDb.save(db); return { ok: true };
       }
+      if (payload.action === 'editTask') {
+        const row = db.find(r => r.id === payload.id);
+        if (!row) return { ok: false, error: 'ID not found' };
+        Object.assign(row, { agent: String(payload.agent || '').trim(), remark: payload.remark, youtube: sanitizeUrl(payload.youtube), gdoc: sanitizeUrl(payload.gdoc) });
+        mockDb.save(db); return { ok: true, task: row };
+      }
+      if (payload.action === 'deleteTask') {
+        const i = db.findIndex(r => r.id === payload.id);
+        if (i === -1) return { ok: false, error: 'ID not found' };
+        db.splice(i, 1); mockDb.save(db); return { ok: true };
+      }
       if (payload.action === 'addTask') {
         const task = { id: 'T-' + Date.now().toString(36), agent: payload.agent, remark: payload.remark, youtube: sanitizeUrl(payload.youtube), gdoc: sanitizeUrl(payload.gdoc), status: '', updatedAt: '', createdAt: new Date().toISOString() };
         db.unshift(task); mockDb.save(db); return { ok: true, task };
@@ -391,7 +433,7 @@ async function loadData({ silent = false, force = false } = {}) {
     state.tasks = fresh.map(x => state.pending.has(x.id) && local.has(x.id) ? local.get(x.id) : x);
     state.lastSync = new Date();
     store.set(LS.cache, JSON.stringify(state.tasks));
-    if (!state.editing) render(); // jangan ganggu admin yang sedang menaip
+    render();
     if (force) toast(t('synced'), 'info');
   } catch (e) {
     console.error(e);
@@ -460,19 +502,11 @@ function statusGroup(x) {
 
 const ICON_PEN = '<svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m16.86 4.49 2.65 2.65M18.2 3.15a1.88 1.88 0 1 1 2.65 2.65L7.5 19.15 3 21l1.85-4.5L18.2 3.15Z"/></svg>';
 function agentCell(x) {
-  if (state.isAdmin && state.editing === x.id) {
-    return `<form data-agent-form="${esc(x.id)}" class="flex items-center gap-1">
-      <input name="agent" list="agentList" value="${esc(x.agent)}" placeholder="${t('unassigned')}" autocomplete="off"
-        class="w-32 min-w-0 h-8 px-2 rounded-lg border border-[#1D4ED8] bg-white dark:bg-night-bg text-xs outline-none focus:ring-2 focus:ring-[#F59E0B]/60" />
-      <button type="submit" title="Simpan" aria-label="Simpan" class="h-8 w-8 shrink-0 grid place-items-center rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white">${ICON.check}</button>
-      <button type="button" data-agent-cancel title="${t('cancel')}" aria-label="${t('cancel')}" class="h-8 w-8 shrink-0 grid place-items-center rounded-lg border border-slate-300 dark:border-slate-600 text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10"><svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18 18 6M6 6l12 12"/></svg></button>
-    </form>`;
-  }
   const badge = x.agent
     ? `<span class="inline-flex items-center gap-1.5 max-w-full px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-600/10 text-[#1D4ED8] dark:text-blue-300 border border-blue-600/25"><span class="h-1.5 w-1.5 rounded-full bg-[#F59E0B] shrink-0"></span><span class="truncate">${esc(x.agent)}</span></span>`
     : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-dashed border-slate-400/50"><span class="h-1.5 w-1.5 rounded-full bg-slate-400 shrink-0"></span>${t('unassigned')}</span>`;
   const pen = state.isAdmin
-    ? `<button type="button" data-edit-agent="${esc(x.id)}" title="${t('editAgent')}" aria-label="${t('editAgent')}" class="h-7 w-7 shrink-0 grid place-items-center rounded-lg text-slate-400 hover:text-[#1D4ED8] dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-white/10">${ICON_PEN}</button>`
+    ? `<button type="button" data-edit-task="${esc(x.id)}" title="${t('editTask')}" aria-label="${t('editTask')}" class="h-7 w-7 shrink-0 grid place-items-center rounded-lg text-slate-400 hover:text-[#1D4ED8] dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-white/10">${ICON_PEN}</button>`
     : '';
   return `<div class="flex items-center gap-1 min-w-0">${badge}${pen}</div>`;
 }
@@ -568,24 +602,70 @@ async function setStatus(id, status) {
   } finally { state.pending.delete(id); render(); }
 }
 
-async function setAgent(id, agent) {
+/* ---------- Admin: Edit / Delete entri ---------- */
+const editModal = $('#editModal'), editForm = $('#editForm');
+function openEdit(id) {
   const x = state.tasks.find(r => r.id === id);
-  state.editing = null;
-  agent = String(agent || '').trim();
-  if (!x || !state.isAdmin) return render();
-  if (agent === x.agent) return render();
-  const prev = x.agent;
-  x.agent = agent; render(); // Optimistic UI
+  if (!x || !state.isAdmin) return;
+  const el = editForm.elements;
+  el.id.value = x.id; el.agent.value = x.agent; el.remark.value = x.remark; el.youtube.value = x.youtube; el.gdoc.value = x.gdoc;
+  $('#editDupWarn').hidden = true;
+  editModal.hidden = false;
+  setTimeout(() => el.agent.focus(), 50);
+}
+function closeEdit() { editModal.hidden = true; }
+
+async function saveEdit(id, data) {
+  const x = state.tasks.find(r => r.id === id);
+  if (!x || !state.isAdmin) return;
+  const next = { agent: (data.agent || '').trim(), remark: (data.remark || '').trim(), youtube: sanitizeUrl(data.youtube), gdoc: sanitizeUrl(data.gdoc) };
+  if (!next.remark) return toast(t('remarkReq'), 'err');
+  const prev = { agent: x.agent, remark: x.remark, youtube: x.youtube, gdoc: x.gdoc };
+  Object.assign(x, next);           // Optimistic UI
+  state.pending.add(id); closeEdit(); render();
   try {
-    const r = await api.post({ action: 'updateAgent', key: ADMIN_PASSWORD, id, agent });
+    const r = await api.post({ action: 'editTask', key: ADMIN_PASSWORD, id, ...next });
     if (!r || !r.ok) throw new Error(r && r.error);
     store.set(LS.cache, JSON.stringify(state.tasks));
-    toast(`${t('agentSaved')}: ${agent || t('unassigned')}`);
+    toast(t('editSaved'));
   } catch (e) {
     console.error(e);
-    x.agent = prev; toast(t('agentFail'), 'err');
-  } finally { render(); }
+    Object.assign(x, prev); toast(t('editFail'), 'err');
+  } finally { state.pending.delete(id); render(); }
 }
+
+async function deleteTask(id) {
+  const i = state.tasks.findIndex(r => r.id === id);
+  if (i === -1 || !state.isAdmin) return;
+  const x = state.tasks[i];
+  if (!confirm(t('confirmDel', x.remark))) return;
+  state.tasks.splice(i, 1);         // Optimistic UI
+  state.pending.add(id); closeEdit(); render();
+  try {
+    const r = await api.post({ action: 'deleteTask', key: ADMIN_PASSWORD, id });
+    if (!r || !r.ok) throw new Error(r && r.error);
+    store.set(LS.cache, JSON.stringify(state.tasks));
+    toast(t('deleted'));
+  } catch (e) {
+    console.error(e);
+    state.tasks.splice(Math.min(i, state.tasks.length), 0, x); toast(t('delFail'), 'err');
+  } finally { state.pending.delete(id); render(); }
+}
+
+editForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const fd = Object.fromEntries(new FormData(editForm));
+  saveEdit(fd.id, fd);
+});
+$('#editDelete').addEventListener('click', () => deleteTask(editForm.elements.id.value));
+editModal.addEventListener('click', e => { if (e.target === editModal || e.target.closest('[data-edit-close]')) closeEdit(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !editModal.hidden) closeEdit(); });
+$('#editYt').addEventListener('input', e => {
+  const vid = ytId(e.target.value), self = editForm.elements.id.value;
+  const dup = vid && state.tasks.find(x => x.id !== self && ytId(x.youtube) === vid);
+  $('#editDupWarn').hidden = !dup;
+  if (dup) $('#editDupWarn').textContent = `${t('dup', dup.remark)} — ${dup.agent || t('unassigned')}`;
+});
 
 async function copyUrl(btn) {
   const url = btn.dataset.url;
@@ -604,31 +684,11 @@ document.addEventListener('click', e => {
   if (s) return setStatus(s.dataset.id, s.dataset.status);
   const c = e.target.closest('[data-copy]');
   if (c) return copyUrl(c);
-  const ea = e.target.closest('[data-edit-agent]');
-  if (ea && state.isAdmin) {
-    state.editing = ea.dataset.editAgent; render();
-    const inp = document.querySelector(`[data-agent-form="${CSS.escape(state.editing)}"] input`);
-    // Jadual & kad wujud serentak; fokus pada yang kelihatan
-    const vis = [...document.querySelectorAll(`[data-agent-form="${CSS.escape(state.editing)}"] input`)].find(i => i.offsetParent) || inp;
-    if (vis) { vis.focus(); vis.select(); }
-    return;
-  }
-  if (e.target.closest('[data-agent-cancel]')) { state.editing = null; return render(); }
+  const ed = e.target.closest('[data-edit-task]');
+  if (ed && state.isAdmin) return openEdit(ed.dataset.editTask);
   const f = e.target.closest('[data-filter]');
   if (f) { state.filter = f.dataset.filter; renderFilter(); render(); }
 });
-
-document.addEventListener('submit', e => {
-  const f = e.target.closest('[data-agent-form]');
-  if (!f) return;
-  e.preventDefault();
-  setAgent(f.dataset.agentForm, f.querySelector('input').value);
-});
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && state.editing && e.target.closest && e.target.closest('[data-agent-form]')) {
-    e.stopPropagation(); state.editing = null; render();
-  }
-}, true);
 
 /* ---------- Search ---------- */
 let searchTimer;
@@ -677,7 +737,7 @@ $('#loginForm').addEventListener('submit', e => {
     $('#pwError').textContent = t('wrongPw'); $('#pwError').hidden = false; $('#pwInput').select();
   }
 });
-$('#logoutBtn').addEventListener('click', () => { state.isAdmin = false; state.editing = null; sessionStorage.removeItem(LS.admin); closeAdmin(); render(); });
+$('#logoutBtn').addEventListener('click', () => { state.isAdmin = false; closeEdit(); sessionStorage.removeItem(LS.admin); closeAdmin(); render(); });
 
 async function runHealth() {
   const dot = $('#healthDot'), txt = $('#healthText');
